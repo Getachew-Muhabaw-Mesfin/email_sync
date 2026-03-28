@@ -4,3 +4,10 @@ enum JobStatus {
   COMPLETED
   FAILED
 }
+
+enum EMAIL_PROVIDER {
+  GMAIL
+  OUTLOOK
+  YAHOO
+  OTHER
+}

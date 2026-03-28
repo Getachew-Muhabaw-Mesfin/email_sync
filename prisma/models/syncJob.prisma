@@ -1,16 +1,18 @@
 model SyncJob {
-  id             String    @id @default(uuid())
+  id             String         @id @default(uuid())
   userId         String
-  idempotencyKey String    @unique  
-  status         JobStatus @default(PENDING)
-  
-attempts       Int       @default(0)
-  maxAttempts    Int       @default(3)
-  nextRunAt      DateTime  @default(now())
-  lastError      String?
-  
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-   @@map("sync_jobs")
-  @@index([status, nextRunAt]) 
+  idempotencyKey String         @unique
+  status         JobStatus      @default(PENDING)
+  provider       EMAIL_PROVIDER
+
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(3)
+  nextRunAt   DateTime @default(now())
+  lastError   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, nextRunAt])
+  @@map("sync_jobs")
 }
