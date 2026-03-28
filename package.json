@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/index.ts",
+    "dev": "nodemon",
     "prisma": "bash ./scripts/prisma.sh",
     "start": "node dist/src/index.js",
     "build": "tsc"
@@ -13,8 +13,8 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@prisma/adapter-pg": "^7.5.0",
-    "@prisma/client": "^7.5.0",
+    "@prisma/adapter-pg": "^7.6.0",
+    "@prisma/client": "^7.6.0",
     "@types/compression": "^1.8.1",
     "axios": "^1.13.6",
     "body-parser": "^2.2.2",
@@ -42,6 +42,7 @@
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
     "speakeasy": "^2.0.0",
+    "tsconfig-paths": "^4.2.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -55,7 +56,7 @@
     "@types/node": "^25.5.0",
     "@types/speakeasy": "^2.0.10",
     "nodemon": "^3.1.14",
-    "prisma": "^7.5.0",
+    "prisma": "^7.6.0",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"
