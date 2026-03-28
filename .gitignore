@@ -1,0 +1,16 @@
+/node_modules
+.env*.local
+.env
+/dist
+.idea
+/pgbouncer/userlist.txt
+prodsetup
+prisma/node_modules
+backups
+logs
+npm-debug.log*
+prisma/generated/
+docker-compose.dev.yml
+/src/generated/prisma
+
+/src/generated/prisma
