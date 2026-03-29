@@ -1,6 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError, ZodTypeAny } from "zod";
 
+/**
+ * VALIDATION MIDDLEWARE:
+ * 
+ * 
+ */
+
 export const validate =
   (schema: ZodTypeAny) =>
   async (req: Request, res: Response, next: NextFunction) => {

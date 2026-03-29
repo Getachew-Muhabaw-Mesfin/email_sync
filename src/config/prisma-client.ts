@@ -2,6 +2,12 @@ import { PrismaClient } from "@prisma/client";
 import { env } from "./env";
 import { PrismaPg } from "@prisma/adapter-pg";
 
+/**
+ * PRISMA CLIENT :
+ * Required to interact with the database. 
+ * Singleton pattern to ensure that only one instance of the Prisma Client is created throughout the application lifecycle. 
+ * This is important for performance and to avoid issues with too many database connections.
+ */
 let prismaInstance: PrismaClient | null = null;
 
 function getPrismaClient(): PrismaClient {

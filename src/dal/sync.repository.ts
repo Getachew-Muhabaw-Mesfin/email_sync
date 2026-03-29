@@ -1,6 +1,13 @@
 import { prisma } from "@/config";
 import { JobStatus, EMAIL_PROVIDER } from "@prisma/client";
 
+/**
+ * SYNC REPOSITORY (DATA ACCESS LAYER):
+ * Upon receiving a request to initiate a sync, the service calls the repository to create a new sync job in the database. 
+ * The repository checks if a job with the same idempotency key already exists for the user. 
+ * If it does, it returns the existing job instead of creating a new one. 
+ * This ensures that multiple requests with the same idempotency key do not result in duplicate jobs.
+ */
 export class SyncRepository {
   async createJobIfNotExists(data: {
     userId: string;

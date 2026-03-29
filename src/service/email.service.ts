@@ -12,6 +12,11 @@ interface SyncOptions {
   daysToLookBack?: number;
 }
 
+/**
+ * GMAIL SYNC SERVICE:
+ * This service is responsible for handling the logic related to syncing emails from Gmail for a user.
+ * It uses the Google APIs Node.js client library to interact with the Gmail API.
+ */
 class EmailService {
   private async getAuthClient(): Promise<any> {
     try {

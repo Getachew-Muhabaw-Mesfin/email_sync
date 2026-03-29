@@ -4,16 +4,16 @@ const syncService = new SyncService();
 
 export const triggerSync = async (req: Request, res: Response) => {
   try {
-   const { userId, provider, options } = req.body;
-   const idempotencyKey = req.headers["x-idempotency-key"] as string;
+    const { userId, provider, options } = req.body;
+    const idempotencyKey = req.headers["x-idempotency-key"] as string;
 
-   const job = await syncService.initiateSync(
-     userId,
-     idempotencyKey,
-     provider,
-     options,
-   );
-   return res.status(202).json(job);
+    const job = await syncService.initiateSync(
+      userId,
+      idempotencyKey,
+      provider,
+      options,
+    );
+    return res.status(202).json(job);
   } catch (error) {
     return res.status(500).json({ error: "Internal Server Error" });
   }

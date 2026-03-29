@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { EMAIL_PROVIDER } from "@prisma/client";
 
+/**
+ * TRIGGER SYNC SCHEMA:
+ * Defines the expected structure of the request body and headers for triggering an email sync operation.
+ */
 export const TriggerSyncSchema = z.object({
   body: z.object({
     userId: z.string({ message: "Invalid User ID format" }),

@@ -15,7 +15,6 @@ function ensureLogsDir(dir = "logs") {
   return full;
 }
 
-// Build log file path
 function buildLogFilePath() {
   const logsDir = ensureLogsDir("logs");
   const date = new Date();
@@ -47,7 +46,6 @@ const streams = [
   },
 ];
 
-// Create Pino logger
 export const logger: Logger = pino(
   {
     level: DEFAULT_LEVEL,
