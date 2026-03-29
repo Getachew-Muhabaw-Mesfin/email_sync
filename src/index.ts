@@ -49,7 +49,7 @@ app.use("/api/v1", routes);
 
 const PORT = Number(env.port ?? 5000);
 app.listen(PORT, () => {
-  logMessage("info", "Service running ", {
+  logMessage("info", "Server running", {
     port: PORT,
     nodeEnv: env.nodeEnv,
   });

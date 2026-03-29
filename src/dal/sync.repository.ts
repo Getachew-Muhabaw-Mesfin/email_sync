@@ -1,12 +1,17 @@
 import { prisma } from "@/config";
-import { JobStatus } from "@prisma/client";
+import { JobStatus, EMAIL_PROVIDER } from "@prisma/client";
 
 export class SyncRepository {
   async findByIdempotencyKey(key: string) {
     return prisma.syncJob.findUnique({ where: { idempotencyKey: key } });
   }
 
-  async createJob(data: { userId: string; idempotencyKey: string }) {
+  async createJob(data: {
+    userId: string;
+    idempotencyKey: string;
+    provider: EMAIL_PROVIDER;
+    payload?: any;
+  }) {
     return prisma.syncJob.create({ data });
   }
 

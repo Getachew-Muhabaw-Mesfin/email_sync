@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { EMAIL_PROVIDER } from "@prisma/client";
 
 export const TriggerSyncSchema = z.object({
   body: z.object({
-    userId: z.uuid({ message: "Invalid User ID format" }),
-    provider: z.enum(["GMAIL", "OUTLOOK"]),
+    userId: z.string({ message: "Invalid User ID format" }),
+    provider: z.enum(EMAIL_PROVIDER),
     options: z
       .object({
         fullSync: z.boolean().optional().default(false),
@@ -11,12 +12,7 @@ export const TriggerSyncSchema = z.object({
       })
       .optional(),
   }),
-  headers: z
-    .object({
-      "x-idempotency-key": z.string().min(1, "Idempotency key is required"),
-    })
-    
+  headers: z.object({
+    "x-idempotency-key": z.string().min(1, "Idempotency key is required"),
+  }),
 });
-
-export type TriggerSyncInput = z.infer<typeof TriggerSyncSchema>["body"];
-export type TriggerSyncHeaders = z.infer<typeof TriggerSyncSchema>["headers"];
