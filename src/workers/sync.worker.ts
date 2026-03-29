@@ -24,7 +24,7 @@ async function processJob(job: any) {
   logMessage("info", "Processing job", {
     jobId: job.id,
     userId: job.userId,
-    attempts: job.attempts + 1,
+    attempts: job.attempts,
   });
 
   /**
@@ -90,7 +90,7 @@ export const startWorker = () => {
     }
   }, 5000);
 
-  console.log("Worker started (polling every 5s)");
+  logMessage("info", "---------Worker started ------------");
 };
 
 /**

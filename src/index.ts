@@ -8,6 +8,7 @@ import { disconnectPrisma, env, ENVIRONMENT } from "./config";
 import routes from "./api";
 import { logError, logger, logMessage } from "./lib/logger";
 import { startWorker, stopWorker } from "./workers/sync.worker";
+import { SyncRepository } from "./dal/sync.repository";
 const app = express();
 const isProd = env.nodeEnv === ENVIRONMENT.PRODUCTION;
 
@@ -48,11 +49,16 @@ app.get("/api/v1/healthcheck", (req: Request, res: Response) => {
 app.use("/api/v1", routes);
 
 const PORT = Number(env.port ?? 5000);
-app.listen(PORT, () => {
-  logMessage("info", "Server running", {
-    port: PORT,
-    nodeEnv: env.nodeEnv,
-  });
+
+app.listen(PORT, async () => {
+  logMessage("info", "Server running", { port: PORT ,nodeEnv: env.nodeEnv});
+
+  // 1. Clean up any "zombie" jobs from a previous crash before starting the worker
+  const repo = new SyncRepository();
+  await repo.resetStalledJobs(15);
+  logMessage("info", "-----------Stalled jobs reset complete----------");
+
+  // 2. Start the polling worker
   startWorker();
 });
 

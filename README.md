@@ -103,6 +103,10 @@ The job was created (or already exists). The sync will be processed asynchronous
 - Create a `.env` file in the root of the project
 - Copy values from `.env.example` and update them
 
+  ```
+  npm install
+  ```
+
 
 ### 3. Run Prisma (Migrations)
 

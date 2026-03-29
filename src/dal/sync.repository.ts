@@ -3,9 +3,9 @@ import { JobStatus, EMAIL_PROVIDER } from "@prisma/client";
 
 /**
  * SYNC REPOSITORY (DATA ACCESS LAYER):
- * Upon receiving a request to initiate a sync, the service calls the repository to create a new sync job in the database. 
- * The repository checks if a job with the same idempotency key already exists for the user. 
- * If it does, it returns the existing job instead of creating a new one. 
+ * Upon receiving a request to initiate a sync, the service calls the repository to create a new sync job in the database.
+ * The repository checks if a job with the same idempotency key already exists for the user.
+ * If it does, it returns the existing job instead of creating a new one.
  * This ensures that multiple requests with the same idempotency key do not result in duplicate jobs.
  */
 export class SyncRepository {
@@ -63,5 +63,24 @@ export class SyncRepository {
 
   async updateJobStatus(id: string, data: any) {
     return prisma.syncJob.update({ where: { id }, data });
+  }
+  
+  /**
+   * EDGE CASE HANDLING: "Zombie" Jobs
+   * If the worker crashes mid-processing, jobs get stuck in PROCESSING state.
+   * This method would be called by a cron job (e.g., once an hour) to sweep
+   * and reset jobs that have been processing for suspiciously long (>15 mins).
+   */
+  async resetStalledJobs(timeoutMinutes: number = 15) {
+    const timeoutDate = new Date(Date.now() - timeoutMinutes * 60 * 1000);
+    return prisma.syncJob.updateMany({
+      where: {
+        status: JobStatus.PROCESSING,
+        updatedAt: { lte: timeoutDate },
+      },
+      data: {
+        status: JobStatus.PENDING,
+      },
+    });
   }
 }
