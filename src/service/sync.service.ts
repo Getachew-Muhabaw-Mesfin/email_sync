@@ -10,9 +10,11 @@ export class SyncService {
     provider: EMAIL_PROVIDER,
     payload: any,
   ) {
-    const existing = await this.repo.findByIdempotencyKey(idempotencyKey);
-    if (existing) return existing;
-
-    return this.repo.createJob({ userId, idempotencyKey, provider, payload });
+    return this.repo.createJobIfNotExists({
+      userId,
+      idempotencyKey,
+      provider,
+      payload,
+    });
   }
 }

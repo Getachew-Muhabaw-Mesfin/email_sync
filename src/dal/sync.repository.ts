@@ -2,20 +2,28 @@ import { prisma } from "@/config";
 import { JobStatus, EMAIL_PROVIDER } from "@prisma/client";
 
 export class SyncRepository {
-  async findByIdempotencyKey(key: string) {
-    return prisma.syncJob.findUnique({ where: { idempotencyKey: key } });
-  }
-
-  async createJob(data: {
+  async createJobIfNotExists(data: {
     userId: string;
     idempotencyKey: string;
     provider: EMAIL_PROVIDER;
     payload?: any;
   }) {
-    return prisma.syncJob.create({ data });
+    return prisma.syncJob.upsert({
+      where: { idempotencyKey: data.idempotencyKey },
+      update: {},
+      create: {
+        userId: data.userId,
+        idempotencyKey: data.idempotencyKey,
+        provider: data.provider,
+        payload: data.payload || {},
+        status: JobStatus.PENDING,
+        attempts: 0,
+        maxAttempts: 3,
+        nextRunAt: new Date(),
+      },
+    });
   }
 
-  // ATOMIC LOCK: Find a job and mark it as PROCESSING in one transaction
   async claimAvailableJob() {
     return prisma.$transaction(async (tx) => {
       const job = await tx.syncJob.findFirst({
@@ -28,13 +36,21 @@ export class SyncRepository {
 
       if (!job) return null;
 
-      return tx.syncJob.update({
-        where: { id: job.id },
+      const updated = await tx.syncJob.updateMany({
+        where: {
+          id: job.id,
+          status: JobStatus.PENDING,
+          nextRunAt: { lte: new Date() },
+        },
         data: {
           status: JobStatus.PROCESSING,
           attempts: { increment: 1 },
         },
       });
+
+      if (updated.count === 0) return null;
+
+      return tx.syncJob.findUnique({ where: { id: job.id } });
     });
   }
 

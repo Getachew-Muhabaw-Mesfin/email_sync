@@ -7,7 +7,7 @@ import compression from "compression";
 import { disconnectPrisma, env, ENVIRONMENT } from "./config";
 import routes from "./api";
 import { logError, logger, logMessage } from "./lib/logger";
-import { startWorker } from "./workers/sync.worker";
+import { startWorker, stopWorker } from "./workers/sync.worker";
 const app = express();
 const isProd = env.nodeEnv === ENVIRONMENT.PRODUCTION;
 
@@ -67,8 +67,8 @@ async function shutdown(signal: string, reason?: unknown) {
   });
 
   try {
+    stopWorker();
     await disconnectPrisma();
-
     logger.info({ signal }, "Shutdown complete");
     process.exit(0);
   } catch (error) {
