@@ -1,0 +1,93 @@
+### Email Sync API Testing
+
+### 1. Basic sync (last 7 days default)
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: basic-sync-001
+
+{
+  "userId": "user123",
+  "provider": "GMAIL"
+}
+
+### 2. Full sync (all emails)
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: full-sync-002
+
+{
+  "userId": "user123",
+  "provider": "GMAIL",
+  "options": {
+    "fullSync": true
+  }
+}
+
+### 3. Sync last 30 days
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: 30days-sync-003
+
+{
+  "userId": "user456",
+  "provider": "OUTLOOK",
+  "options": {
+    "daysToLookBack": 30
+  }
+}
+
+### 4. Duplicate request (same idempotency key as #1)
+### Expected: returns existing job without creating new one
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: basic-sync-001
+
+{
+  "userId": "user123",
+  "provider": "GMAIL"
+}
+
+### 5. Missing idempotency key (should fail with 400)
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+
+{
+  "userId": "user123",
+  "provider": "GMAIL"
+}
+
+### 6. Invalid provider (should fail validation)
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: invalid-provider-006
+
+{
+  "userId": "user123",
+  "provider": "INVALID_PROVIDER"
+}
+
+### 7. Missing userId (should fail validation)
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: missing-userid-007
+
+{
+  "provider": "GMAIL"
+}
+
+### 8. Sync with custom options (fullSync false + daysToLookBack)
+POST http://localhost:5000/api/v1/trigger-sync
+Content-Type: application/json
+x-idempotency-key: custom-options-008
+
+{
+  "userId": "user789",
+  "provider": "YAHOO",
+  "options": {
+    "fullSync": false,
+    "daysToLookBack": 15
+  }
+}
+
+### 9. Health check endpoint
+GET http://localhost:5000/api/v1/healthcheck
